@@ -47,29 +47,12 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set(TARGET_OS "osx")
     normalise_arch("${CMAKE_SYSTEM_PROCESSOR}" TARGET_ARCH)
 
-elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    set(TARGET_OS "ios")
-    set(TARGET_ARCH "arm64")
-
-elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
-    set(TARGET_OS "android")
-    if(ANDROID_ABI STREQUAL "x86_64")
-        set(TARGET_ARCH "x64")
-    elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
-        set(TARGET_ARCH "arm")
-    elseif(ANDROID_ABI STREQUAL "arm64-v8a")
-        set(TARGET_ARCH "arm64")
-    endif()
-
-elseif(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
-    set(TARGET_OS "freebsd")
-    normalise_arch("${CMAKE_SYSTEM_PROCESSOR}" TARGET_ARCH)
+else()
+    message(FATAL_ERROR "Unsupported platform ${CMAKE_SYSTEM_NAME}: only Windows, Linux and macOS are built.")
 endif()
 
 # Set symbolic linker flags for ELF-based systems
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR
-        CMAKE_SYSTEM_NAME STREQUAL "Android" OR
-        CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(CMAKE_SHARED_LINKER_FLAGS "-Wl,-Bsymbolic")
 endif()
 
@@ -77,12 +60,22 @@ endif()
 set(RUNTIME_ID "${TARGET_OS}-${TARGET_ARCH}")
 set(OUTPUT_DIR "${CMAKE_BINARY_DIR}/runtimes/${RUNTIME_ID}/native")
 set(FFMPEG_INSTALL_DIR "${CMAKE_BINARY_DIR}/ffmpeg-install")
-set(LAME_INSTALL_DIR "${CMAKE_BINARY_DIR}/lame-install")
+# LAME, libogg, libvorbis and libopus go into one folder, so FFmpeg finds them all in one place.
+set(CODEC_INSTALL_DIR "${CMAKE_BINARY_DIR}/codec-install")
 
 # FFmpeg & LAME download parameters
-set(FFMPEG_VERSION "8.0")
+set(FFMPEG_VERSION "8.0.4")
 set(FFMPEG_URL "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.gz")
 set(LAME_URL "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz")
+
+# libogg, libvorbis and libopus are cloned at a fixed tag (its commit is in the comment) and not
+# downloaded as archives, because libopus takes its version number from git.
+set(OGG_GIT_URL "https://github.com/xiph/ogg.git")
+set(OGG_GIT_TAG "v1.3.6")        # be05b13e98b048f0b5a0f5fa8ce514d56db5f822
+set(VORBIS_GIT_URL "https://github.com/xiph/vorbis.git")
+set(VORBIS_GIT_TAG "v1.3.7")     # 0657aee69dec8508a0011f47f3b69d7538e9d262
+set(OPUS_GIT_URL "https://github.com/xiph/opus.git")
+set(OPUS_GIT_TAG "v1.6.1")       # 22244de5a79bd1d6d623c32e72bf1954b56235be
 
 if(NOT CMAKE_BUILD_PARALLEL_LEVEL)
     set(CMAKE_BUILD_PARALLEL_LEVEL 1)
@@ -109,10 +102,18 @@ set(FFMPEG_COMMON_FLAGS
         --disable-symver
         
 
-        # Library Linking (LAME Support)
+        # External codec libraries: LAME (MP3), libvorbis (Ogg Vorbis) and libopus (Opus).
+        # FFmpeg has no good encoders for these of its own. The flags below switch them on and say
+        # where our copies are (-I headers, -L library files). pkg-config, a tool that reports how
+        # to use an installed library, is limited to that same folder (PKG_CONFIG_LIBDIR).
         --enable-libmp3lame
-        "--extra-cflags=-I${LAME_INSTALL_DIR}/include"
-        "--extra-ldflags=-L${LAME_INSTALL_DIR}/lib"
+        --enable-libvorbis
+        --enable-libopus
+        --pkg-config-flags=--static
+        "--extra-cflags=-I${CODEC_INSTALL_DIR}/include"
+        "--extra-ldflags=-L${CODEC_INSTALL_DIR}/lib"
+        # libvorbis's pkg-config file forgets the math library, so name it here
+        --extra-libs=-lm
 
         # General Disables
         --disable-doc
@@ -313,11 +314,11 @@ set(FFMPEG_COMMON_FLAGS
         --enable-encoder=mp2
         --enable-encoder=libmp3lame
         --enable-encoder=nellymoser
-        --enable-encoder=opus
+        --enable-encoder=libopus
         --enable-encoder=sbc
         --enable-encoder=sonic
         --enable-encoder=tta
-        --enable-encoder=vorbis
+        --enable-encoder=libvorbis
         --enable-encoder=wavpack
         --enable-encoder=wmav1
         --enable-encoder=wmav2
@@ -437,77 +438,6 @@ elseif(TARGET_OS STREQUAL "linux")
                 --cross-prefix=${LINUX_CROSS_PREFIX})
     endif()
 
-elseif(TARGET_OS STREQUAL "android")
-    set(ANDROID_API_LEVEL 21)
-
-    # Determine FFmpeg arch and NDK toolchain triple from ANDROID_ABI
-    if(ANDROID_ABI STREQUAL "x86_64")
-        set(TARGET_ARCH "x64")
-        set(FFMPEG_ARCH "x86_64")
-        set(ANDROID_TARGET_TRIPLE "x86_64-linux-android")
-    elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
-        set(TARGET_ARCH "arm")
-        set(FFMPEG_ARCH "arm")
-        set(ANDROID_TARGET_TRIPLE "armv7a-linux-androideabi")
-    elseif(ANDROID_ABI STREQUAL "arm64-v8a")
-        set(TARGET_ARCH "arm64")
-        set(FFMPEG_ARCH "aarch64")
-        set(ANDROID_TARGET_TRIPLE "aarch64-linux-android")
-    endif()
-
-    # Get the directory where the NDK toolchain binaries are located
-    get_filename_component(NDK_TOOLCHAIN_BIN_DIR ${CMAKE_C_COMPILER} DIRECTORY)
-
-    # Construct the full path to the correct NDK compiler wrapper script
-    set(ANDROID_COMPILER_WRAPPER "${NDK_TOOLCHAIN_BIN_DIR}/${ANDROID_TARGET_TRIPLE}${ANDROID_API_LEVEL}-clang")
-
-    # LAME Android setup
-    list(APPEND LAME_COMMON_FLAGS
-            --host=${ANDROID_TARGET_TRIPLE}
-            --with-sysroot=${CMAKE_SYSROOT}
-            "CC=${ANDROID_COMPILER_WRAPPER}"
-            "AR=${NDK_TOOLCHAIN_BIN_DIR}/llvm-ar"
-            "RANLIB=${NDK_TOOLCHAIN_BIN_DIR}/llvm-ranlib")
-
-    list(APPEND FFMPEG_COMMON_FLAGS
-            --target-os=android
-            --arch=${FFMPEG_ARCH}
-            --enable-cross-compile
-            --cc=${ANDROID_COMPILER_WRAPPER}
-            --ar=${NDK_TOOLCHAIN_BIN_DIR}/llvm-ar
-            --ranlib=${NDK_TOOLCHAIN_BIN_DIR}/llvm-ranlib
-            --strip=${NDK_TOOLCHAIN_BIN_DIR}/llvm-strip)
-
-elseif(TARGET_OS STREQUAL "ios")
-    # LAME iOS setup
-    list(APPEND LAME_COMMON_FLAGS
-            --host=aarch64-apple-darwin
-            "CFLAGS=-arch arm64 -isysroot ${CMAKE_OSX_SYSROOT} -miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET} -Wno-implicit-function-declaration"
-            "LDFLAGS=-arch arm64 -isysroot ${CMAKE_OSX_SYSROOT} -miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}")
-
-    list(APPEND FFMPEG_COMMON_FLAGS
-            --target-os=darwin
-            --arch=aarch64
-            --enable-cross-compile
-            --disable-asm
-            "--extra-cflags=-arch arm64 -isysroot ${CMAKE_OSX_SYSROOT} -miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}"
-            "--extra-ldflags=-arch arm64 -isysroot ${CMAKE_OSX_SYSROOT} -miphoneos-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}")
-
-elseif(TARGET_OS STREQUAL "freebsd")
-    if(TARGET_ARCH STREQUAL "x64")
-        set(FFMPEG_ARCH "x86_64")
-    else()
-        set(FFMPEG_ARCH "aarch64")
-    endif()
-
-    list(APPEND FFMPEG_COMMON_FLAGS
-            --target-os=freebsd
-            --arch=${FFMPEG_ARCH}
-            --cc=cc)
-
-    if(CMAKE_CROSSCOMPILING)
-        list(APPEND FFMPEG_COMMON_FLAGS --cross-prefix=${FFMPEG_ARCH}-unknown-freebsd-)
-    endif()
 endif()
 
 # External build of FFmpeg
@@ -521,14 +451,40 @@ message(STATUS "Using Make program: ${MAKE_EXECUTABLE}")
 
 include(ExternalProject)
 
+# Settings shared by the three CMake based codec libraries (static, position independent, one install folder)
+set(CODEC_CMAKE_ARGS
+    -DCMAKE_BUILD_TYPE=Release
+    -DBUILD_SHARED_LIBS=OFF
+    -DBUILD_TESTING=OFF
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+    -DCMAKE_INSTALL_PREFIX=${CODEC_INSTALL_DIR}
+    -DCMAKE_INSTALL_LIBDIR=lib
+    -DCMAKE_PREFIX_PATH=${CODEC_INSTALL_DIR}
+)
+
+# Hand the target platform on to those three builds: a toolchain file, the macOS settings, or the
+# compiler of a cross build. A native build needs nothing, its defaults are right.
+foreach(_var CMAKE_TOOLCHAIN_FILE
+             CMAKE_OSX_ARCHITECTURES CMAKE_OSX_DEPLOYMENT_TARGET CMAKE_OSX_SYSROOT)
+    if(DEFINED ${_var} AND NOT "${${_var}}" STREQUAL "")
+        list(APPEND CODEC_CMAKE_ARGS "-D${_var}=${${_var}}")
+    endif()
+endforeach()
+if(CMAKE_CROSSCOMPILING AND NOT CMAKE_TOOLCHAIN_FILE)
+    list(APPEND CODEC_CMAKE_ARGS
+        -DCMAKE_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}
+        -DCMAKE_SYSTEM_PROCESSOR=${CMAKE_SYSTEM_PROCESSOR}
+        -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER})
+endif()
+
 # LAME Dependency
 ExternalProject_Add(lame_dependency
     URL               ${LAME_URL}
     PREFIX            ${CMAKE_BINARY_DIR}/lame
-    INSTALL_DIR       ${LAME_INSTALL_DIR}
+    INSTALL_DIR       ${CODEC_INSTALL_DIR}
     BUILD_IN_SOURCE   1
     CONFIGURE_COMMAND ${BASH_EXECUTABLE} <SOURCE_DIR>/configure
-                      --prefix=${LAME_INSTALL_DIR}
+                      --prefix=${CODEC_INSTALL_DIR}
                       ${LAME_COMMON_FLAGS}
     BUILD_COMMAND     ${MAKE_EXECUTABLE} -j${CMAKE_BUILD_PARALLEL_LEVEL}
     INSTALL_COMMAND   ${MAKE_EXECUTABLE} install
@@ -538,15 +494,60 @@ ExternalProject_Add(lame_dependency
     LOG_INSTALL       1
 )
 
+# libogg, libvorbis (Ogg Vorbis files) and libopus (Opus files)
+ExternalProject_Add(ogg_dependency
+    GIT_REPOSITORY    ${OGG_GIT_URL}
+    GIT_TAG           ${OGG_GIT_TAG}
+    GIT_SHALLOW       1
+    PREFIX            ${CMAKE_BINARY_DIR}/ogg
+    INSTALL_DIR       ${CODEC_INSTALL_DIR}
+    CMAKE_ARGS        ${CODEC_CMAKE_ARGS} -DINSTALL_DOCS=OFF
+    LOG_DOWNLOAD      1
+    LOG_CONFIGURE     1
+    LOG_BUILD         1
+    LOG_INSTALL       1
+)
+
+ExternalProject_Add(vorbis_dependency
+    DEPENDS           ogg_dependency
+    GIT_REPOSITORY    ${VORBIS_GIT_URL}
+    GIT_TAG           ${VORBIS_GIT_TAG}
+    GIT_SHALLOW       1
+    PREFIX            ${CMAKE_BINARY_DIR}/vorbis
+    INSTALL_DIR       ${CODEC_INSTALL_DIR}
+    CMAKE_ARGS        ${CODEC_CMAKE_ARGS}
+    LOG_DOWNLOAD      1
+    LOG_CONFIGURE     1
+    LOG_BUILD         1
+    LOG_INSTALL       1
+)
+
+ExternalProject_Add(opus_dependency
+    GIT_REPOSITORY    ${OPUS_GIT_URL}
+    GIT_TAG           ${OPUS_GIT_TAG}
+    GIT_SHALLOW       1
+    PREFIX            ${CMAKE_BINARY_DIR}/opus
+    INSTALL_DIR       ${CODEC_INSTALL_DIR}
+    CMAKE_ARGS        ${CODEC_CMAKE_ARGS}
+                      -DOPUS_BUILD_PROGRAMS=OFF
+                      -DOPUS_BUILD_TESTING=OFF
+                      -DOPUS_INSTALL_PKG_CONFIG_MODULE=ON
+    LOG_DOWNLOAD      1
+    LOG_CONFIGURE     1
+    LOG_BUILD         1
+    LOG_INSTALL       1
+)
+
 ExternalProject_Add(ffmpeg_dependency
-        DEPENDS           lame_dependency
+        DEPENDS           lame_dependency vorbis_dependency opus_dependency
         URL               ${FFMPEG_URL}
         PREFIX            ${CMAKE_BINARY_DIR}/ffmpeg
         INSTALL_DIR       ${FFMPEG_INSTALL_DIR}
         BUILD_IN_SOURCE   1
-        CONFIGURE_COMMAND ${BASH_EXECUTABLE} <SOURCE_DIR>/configure
-        --prefix=${FFMPEG_INSTALL_DIR}
-        ${FFMPEG_COMMON_FLAGS}
+        CONFIGURE_COMMAND ${CMAKE_COMMAND} -E env "PKG_CONFIG_LIBDIR=${CODEC_INSTALL_DIR}/lib/pkgconfig"
+                          ${BASH_EXECUTABLE} <SOURCE_DIR>/configure
+                          --prefix=${FFMPEG_INSTALL_DIR}
+                          ${FFMPEG_COMMON_FLAGS}
         BUILD_COMMAND     ${MAKE_EXECUTABLE} -j${CMAKE_BUILD_PARALLEL_LEVEL}
         INSTALL_COMMAND   ${MAKE_EXECUTABLE} install
         LOG_DOWNLOAD      1
@@ -566,18 +567,12 @@ add_dependencies(soundflow-ffmpeg ffmpeg_dependency)
 if(TARGET_OS STREQUAL "win")
     set_target_properties(soundflow-ffmpeg PROPERTIES
             PREFIX "" SUFFIX ".dll" OUTPUT_NAME "soundflow-ffmpeg")
-elseif(TARGET_OS STREQUAL "linux" OR TARGET_OS STREQUAL "freebsd" OR TARGET_OS STREQUAL "android")
+elseif(TARGET_OS STREQUAL "linux")
     set_target_properties(soundflow-ffmpeg PROPERTIES
             PREFIX "lib" SUFFIX ".so" OUTPUT_NAME "soundflow-ffmpeg")
 elseif(TARGET_OS STREQUAL "osx")
     set_target_properties(soundflow-ffmpeg PROPERTIES
             PREFIX "lib" SUFFIX ".dylib" OUTPUT_NAME "soundflow-ffmpeg")
-elseif(TARGET_OS STREQUAL "ios")
-    set_target_properties(soundflow-ffmpeg PROPERTIES
-            FRAMEWORK TRUE
-            OUTPUT_NAME "soundflow-ffmpeg"
-            FRAMEWORK_VERSION A
-            MACOSX_FRAMEWORK_IDENTIFIER com.soundflow.ffmpeg)
 endif()
 
 set_target_properties(soundflow-ffmpeg PROPERTIES
@@ -591,12 +586,12 @@ target_include_directories(soundflow-ffmpeg PRIVATE
 
 target_link_directories(soundflow-ffmpeg PRIVATE
         ${FFMPEG_INSTALL_DIR}/lib
-        ${LAME_INSTALL_DIR}/lib)
+        ${CODEC_INSTALL_DIR}/lib)
 
-# Link libraries by name.
+# Link libraries by name (FFmpeg first, the codec libraries it uses after it).
 target_link_libraries(soundflow-ffmpeg PRIVATE
         avformat avcodec swresample avutil
-        mp3lame)
+        mp3lame vorbisenc vorbis ogg opus)
 
 # Platform system libraries
 if(TARGET_OS STREQUAL "win")
@@ -604,7 +599,7 @@ if(TARGET_OS STREQUAL "win")
             bcrypt secur32 ws2_32 iphlpapi)
     target_link_options(soundflow-ffmpeg PRIVATE
             -static -static-libgcc -static-libstdc++)
-elseif(TARGET_OS STREQUAL "osx" OR TARGET_OS STREQUAL "ios")
+elseif(TARGET_OS STREQUAL "osx")
     find_library(CORE_FOUNDATION_FRAMEWORK CoreFoundation)
     find_library(VIDEO_TOOLBOX_FRAMEWORK VideoToolbox)
     find_library(AUDIO_TOOLBOX_FRAMEWORK AudioToolbox)
@@ -613,9 +608,6 @@ elseif(TARGET_OS STREQUAL "osx" OR TARGET_OS STREQUAL "ios")
             ${CORE_FOUNDATION_FRAMEWORK}
             ${VIDEO_TOOLBOX_FRAMEWORK}
             ${AUDIO_TOOLBOX_FRAMEWORK})
-elseif(TARGET_OS STREQUAL "linux" OR TARGET_OS STREQUAL "freebsd")
+elseif(TARGET_OS STREQUAL "linux")
     target_link_libraries(soundflow-ffmpeg PRIVATE m pthread)
-elseif(TARGET_OS STREQUAL "android")
-    target_link_libraries(soundflow-ffmpeg PRIVATE m atomic)
-    target_link_options(soundflow-ffmpeg PRIVATE "-Wl,-z,max-page-size=16384")
 endif()

@@ -167,25 +167,9 @@ We sincerely appreciate the foundational work provided by the following projects
 *   **[PortMidi](https://github.com/PortMidi/portmidi)** - Enables cross-platform MIDI I/O.
 *   **[WebRTC Audio Processing Module (APM)](https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing)** - Offers advanced audio processing (AEC, AGC, Noise Suppression).
 
-## Support This Project
-
-SoundFlow is an open-source project driven by passion and community needs. Maintaining and developing a project of this scale requires significant time and resources.
-
-Your support is crucial for the continued development and maintenance of SoundFlow. Contributions help dedicate more time to the project, improve documentation, and acquire necessary hardware for robust testing. For instance, funds will directly help purchase dedicated audio equipment for more accurate testing, moving beyond basic built-in speakers to ensure high-quality output for everyone.
-
-If you find this project useful, please consider one of the following ways to support it:
-
-*   **[❤️ Sponsor on Ko-fi](https://ko-fi.com/lsxprime)** - For simple one-time or recurring donations.
-*   **[💸 Donate via PayPal](https://paypal.me/LSXPrime)** - For quick and easy one-time contributions.
-*   **[🌐 Donate using AirTM](https://airtm.me/lsxprime)** - Offers various payment options like Bank Transfer, Debit/Credit Card, and more.
-*   **[💎 USDT (Tron/TRC20)](https://github.com/LSXPrime/SoundFlow#)** - Send to the following wallet address: `TKZzeB71XacY3Av5rnnQVrz2kQqgzrkjFn`
-    *   **Important:** Please ensure you are sending USDT via the **TRC20 (Tron)** network. Sending funds on any other network may result in their permanent loss.
-
-**Thank you for your generosity and for helping ensure SoundFlow sounds great for everyone!**
-
 ## License
 
-SoundFlow is released under the [MIT License](LICENSE.md).
+SoundFlow was released under the [MIT License](LICENSE.md). This repository started as a copy of it and has gone its own way, so the changes made here are released under the [AGPL-3.0](LICENSE-AGPL-3.0.txt); see [NOTICE.md](NOTICE.md).
 
 ## Citing SoundFlow
 
