@@ -46,41 +46,5 @@
             <OutputPath>libminiaudio.dylib</OutputPath>
         </RuntimeTargets>
 
-        <!-- Android Runtimes -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-arm\native\libminiaudio.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-arm</RuntimeIdentifier>
-            <OutputPath>libminiaudio.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-arm64\native\libminiaudio.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-            <OutputPath>libminiaudio.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-x64\native\libminiaudio.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-x64</RuntimeIdentifier>
-            <OutputPath>libminiaudio.so</OutputPath>
-        </RuntimeTargets>
-
-        <!-- iOS Runtime (Framework) -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\iOS-arm64\native\miniaudio.framework" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>iOS-arm64</RuntimeIdentifier>
-            <OutputPath>miniaudio.framework</OutputPath>
-        </RuntimeTargets>
-        
-        <!-- FreeBSD Runtimes -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\freebsd-x64\native\libminiaudio.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>freebsd-x64</RuntimeIdentifier>
-            <OutputPath>libminiaudio.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\freebsd-arm64\native\libminiaudio.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>freebsd-arm64</RuntimeIdentifier>
-            <OutputPath>libminiaudio.so</OutputPath>
-        </RuntimeTargets>
-
     </ItemGroup>
 </Project>

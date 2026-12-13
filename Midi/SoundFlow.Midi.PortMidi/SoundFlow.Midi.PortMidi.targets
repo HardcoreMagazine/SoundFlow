@@ -45,18 +45,6 @@
             <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
             <OutputPath>libportmidi.dylib</OutputPath>
         </RuntimeTargets>
-        
-        <!-- FreeBSD Runtimes -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\freebsd-x64\native\libportmidi.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>freebsd-x64</RuntimeIdentifier>
-            <OutputPath>libportmidi.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\freebsd-arm64\native\libportmidi.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>freebsd-arm64</RuntimeIdentifier>
-            <OutputPath>libportmidi.so</OutputPath>
-        </RuntimeTargets>
 
     </ItemGroup>
 </Project>

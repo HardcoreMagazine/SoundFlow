@@ -40,24 +40,5 @@
             <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
             <OutputPath>libwebrtc-apm.dylib</OutputPath>
         </RuntimeTargets>
-
-        <!-- Android Runtimes -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-arm64\native\libwebrtc-apm.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-            <OutputPath>libwebrtc-apm.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-x64\native\libwebrtc-apm.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-x64</RuntimeIdentifier>
-            <OutputPath>libwebrtc-apm.so</OutputPath>
-        </RuntimeTargets>
-
-        <!-- iOS Runtime -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\ios-arm64\native\libwebrtc-apm.dylib" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>ios-arm64</RuntimeIdentifier>
-            <OutputPath>libwebrtc-apm.dylib</OutputPath>
-        </RuntimeTargets>
     </ItemGroup>
 </Project>

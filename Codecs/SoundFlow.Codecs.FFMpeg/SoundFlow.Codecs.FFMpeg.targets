@@ -46,41 +46,5 @@
             <OutputPath>libsoundflow-ffmpeg.dylib</OutputPath>
         </RuntimeTargets>
 
-        <!-- Android Runtimes -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-arm\native\libsoundflow-ffmpeg.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-arm</RuntimeIdentifier>
-            <OutputPath>libsoundflow-ffmpeg.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-arm64\native\libsoundflow-ffmpeg.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
-            <OutputPath>libsoundflow-ffmpeg.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\android-x64\native\libsoundflow-ffmpeg.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>android-x64</RuntimeIdentifier>
-            <OutputPath>libsoundflow-ffmpeg.so</OutputPath>
-        </RuntimeTargets>
-
-        <!-- iOS Runtime (Framework) -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\iOS-arm64\native\soundflow-ffmpeg.framework" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>iOS-arm64</RuntimeIdentifier>
-            <OutputPath>soundflow-ffmpeg.framework</OutputPath>
-        </RuntimeTargets>
-
-        <!-- FreeBSD Runtimes -->
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\freebsd-x64\native\libsoundflow-ffmpeg.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>freebsd-x64</RuntimeIdentifier>
-            <OutputPath>libsoundflow-ffmpeg.so</OutputPath>
-        </RuntimeTargets>
-        <RuntimeTargets Include="$(MSBuildThisFileDirectory)..\runtimes\freebsd-arm64\native\libsoundflow-ffmpeg.so" AssetKind="Native">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <RuntimeIdentifier>freebsd-arm64</RuntimeIdentifier>
-            <OutputPath>libsoundflow-ffmpeg.so</OutputPath>
-        </RuntimeTargets>
-
     </ItemGroup>
 </Project>
