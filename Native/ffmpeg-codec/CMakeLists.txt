@@ -432,10 +432,13 @@ elseif(TARGET_OS STREQUAL "linux")
             --arch=${FFMPEG_ARCH}
             --enable-pic)
 
+    # --pkg-config: FFmpeg would look for "<cross prefix>pkg-config", which Ubuntu does not have. The normal
+    # pkg-config does the job, it is pointed at our libraries with PKG_CONFIG_LIBDIR below.
     if(CMAKE_CROSSCOMPILING)
         list(APPEND FFMPEG_COMMON_FLAGS
                 --enable-cross-compile
-                --cross-prefix=${LINUX_CROSS_PREFIX})
+                --cross-prefix=${LINUX_CROSS_PREFIX}
+                --pkg-config=pkg-config)
     endif()
 
 endif()
@@ -460,6 +463,8 @@ set(CODEC_CMAKE_ARGS
     -DCMAKE_INSTALL_PREFIX=${CODEC_INSTALL_DIR}
     -DCMAKE_INSTALL_LIBDIR=lib
     -DCMAKE_PREFIX_PATH=${CODEC_INSTALL_DIR}
+    # libvorbis asks for CMake 2.8 and CMake 4 refuses that unless told to carry on
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 )
 
 # Hand the target platform on to those three builds: a toolchain file, the macOS settings, or the
@@ -477,6 +482,9 @@ if(CMAKE_CROSSCOMPILING AND NOT CMAKE_TOOLCHAIN_FILE)
         -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER})
 endif()
 
+# LOG_OUTPUT_ON_FAILURE (in every block below) prints the output of a step that failed, so the reason
+# shows in the GitHub Actions log. Otherwise it only ends up in a log file there.
+
 # LAME Dependency
 ExternalProject_Add(lame_dependency
     URL               ${LAME_URL}
@@ -492,6 +500,7 @@ ExternalProject_Add(lame_dependency
     LOG_CONFIGURE     1
     LOG_BUILD         1
     LOG_INSTALL       1
+    LOG_OUTPUT_ON_FAILURE 1
 )
 
 # libogg, libvorbis (Ogg Vorbis files) and libopus (Opus files)
@@ -506,6 +515,7 @@ ExternalProject_Add(ogg_dependency
     LOG_CONFIGURE     1
     LOG_BUILD         1
     LOG_INSTALL       1
+    LOG_OUTPUT_ON_FAILURE 1
 )
 
 ExternalProject_Add(vorbis_dependency
@@ -520,7 +530,15 @@ ExternalProject_Add(vorbis_dependency
     LOG_CONFIGURE     1
     LOG_BUILD         1
     LOG_INSTALL       1
+    LOG_OUTPUT_ON_FAILURE 1
 )
+
+# libopus has ARM speed-ups that do not build on two targets: 32-bit ARM Linux (its cross compiler has no
+# NEON by default) and Windows ARM64 (libopus has no CPU detection there). Those two use its plain C code.
+set(OPUS_EXTRA_ARGS "")
+if((TARGET_OS STREQUAL "linux" AND TARGET_ARCH STREQUAL "arm") OR (TARGET_OS STREQUAL "win" AND TARGET_ARCH STREQUAL "arm64"))
+    set(OPUS_EXTRA_ARGS -DOPUS_DISABLE_INTRINSICS=ON)
+endif()
 
 ExternalProject_Add(opus_dependency
     GIT_REPOSITORY    ${OPUS_GIT_URL}
@@ -529,6 +547,7 @@ ExternalProject_Add(opus_dependency
     PREFIX            ${CMAKE_BINARY_DIR}/opus
     INSTALL_DIR       ${CODEC_INSTALL_DIR}
     CMAKE_ARGS        ${CODEC_CMAKE_ARGS}
+                      ${OPUS_EXTRA_ARGS}
                       -DOPUS_BUILD_PROGRAMS=OFF
                       -DOPUS_BUILD_TESTING=OFF
                       -DOPUS_INSTALL_PKG_CONFIG_MODULE=ON
@@ -536,6 +555,7 @@ ExternalProject_Add(opus_dependency
     LOG_CONFIGURE     1
     LOG_BUILD         1
     LOG_INSTALL       1
+    LOG_OUTPUT_ON_FAILURE 1
 )
 
 ExternalProject_Add(ffmpeg_dependency
@@ -554,6 +574,7 @@ ExternalProject_Add(ffmpeg_dependency
         LOG_CONFIGURE     1
         LOG_BUILD         1
         LOG_INSTALL       1
+        LOG_OUTPUT_ON_FAILURE 1
 )
 
 # SoundFlow library
