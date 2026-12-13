@@ -17,7 +17,7 @@ internal sealed class FFmpegDecoder : ISoundDecoder
     private readonly SafeDecoderHandle _handle;
     private readonly Stream _stream;
     private readonly FFmpeg.ReadCallback _readCallback;
-    private readonly FFmpeg.SeekCallback _seekCallback;
+    private readonly FFmpeg.SeekCallback? _seekCallback;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="FFmpegDecoder"/> class.
@@ -29,7 +29,8 @@ internal sealed class FFmpegDecoder : ISoundDecoder
         _stream = stream;
 
         _readCallback = OnRead;
-        _seekCallback = OnSeek;
+        // No callback for a stream that cannot seek, so FFmpeg does not try to.
+        _seekCallback = stream.CanSeek ? new FFmpeg.SeekCallback(OnSeek) : null;
 
         _handle = FFmpeg.CreateDecoder();
         if (_handle.IsInvalid)
@@ -57,6 +58,20 @@ internal sealed class FFmpegDecoder : ISoundDecoder
             Log.Error(logMessage);
             _handle.Dispose();
             throw new InvalidOperationException(logMessage);
+        }
+
+        // MP3 without a length header and raw AAC only get a guess from the bitrate, so count the real length.
+        if (_seekCallback != null && FFmpeg.LengthIsEstimated(_handle) != 0)
+        {
+            var scannedFrames = FFmpeg.ScanLengthInPcmFrames(_handle);
+            if (scannedFrames == -2)
+            {
+                const string logMessage = "Failed to return to the start of the stream after scanning its length.";
+                Log.Error(logMessage);
+                _handle.Dispose();
+                throw new FFmpegException(FFmpegResult.DecoderErrorSeekFailed, logMessage);
+            }
+            if (scannedFrames > 0) lengthInFrames = scannedFrames;
         }
         Length = (int)(lengthInFrames * Channels);
     }

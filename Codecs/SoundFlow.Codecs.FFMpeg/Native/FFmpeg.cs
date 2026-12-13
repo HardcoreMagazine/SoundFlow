@@ -184,11 +184,17 @@ internal static partial class FFmpeg
     public static partial SafeDecoderHandle CreateDecoder();
 
     [LibraryImport(LibraryName, EntryPoint = "sf_decoder_init")]
-    public static partial FFmpegResult InitializeDecoder(SafeDecoderHandle decoder, ReadCallback onRead, SeekCallback onSeek, IntPtr pUserData,
+    public static partial FFmpegResult InitializeDecoder(SafeDecoderHandle decoder, ReadCallback onRead, SeekCallback? onSeek, IntPtr pUserData,
         SampleFormat targetFormat, out SampleFormat outNativeFormat, out uint outChannels, out uint outSamplerate);
 
     [LibraryImport(LibraryName, EntryPoint = "sf_decoder_get_length_in_pcm_frames")]
     public static partial long GetLengthInPcmFrames(SafeDecoderHandle decoder);
+
+    [LibraryImport(LibraryName, EntryPoint = "sf_decoder_length_is_estimated")]
+    public static partial int LengthIsEstimated(SafeDecoderHandle decoder);
+
+    [LibraryImport(LibraryName, EntryPoint = "sf_decoder_scan_length_in_pcm_frames")]
+    public static partial long ScanLengthInPcmFrames(SafeDecoderHandle decoder);
 
     [LibraryImport(LibraryName, EntryPoint = "sf_decoder_read_pcm_frames")]
     public static partial FFmpegResult ReadPcmFrames(SafeDecoderHandle decoder, IntPtr pFramesOut, long frameCount, out long outFramesRead);
