@@ -19,10 +19,12 @@ jobs:
             os: windows-2025
             msystem: MINGW64
             mingw-package-prefix: mingw-w64-x86_64
-          - arch: x86
-            os: windows-2025
-            msystem: MINGW32
-            mingw-package-prefix: mingw-w64-i686
+          # 32-bit Windows is switched off: MSYS2 dropped its i686 packages (setup fails with "target not found:
+          # mingw-w64-i686-make"). Remove the "#" in front of these four lines to bring it back, with a toolchain that has them.
+          # - arch: x86
+          #   os: windows-2025
+          #   msystem: MINGW32
+          #   mingw-package-prefix: mingw-w64-i686
           - arch: arm64
             os: windows-11-arm
             msystem: CLANGARM64
