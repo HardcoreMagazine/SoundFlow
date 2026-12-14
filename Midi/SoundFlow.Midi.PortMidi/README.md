@@ -285,4 +285,4 @@ We gratefully acknowledge the work of the **PortMidi team** for creating and mai
 
 ## License
 
-The C# code in `SoundFlow.Midi.PortMidi` is licensed under the [MIT License](../../LICENSE.md).
+The C# code in `SoundFlow.Midi.PortMidi` is licensed under the [MIT License](../../LICENSE.upstream.md).

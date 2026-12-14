@@ -258,4 +258,4 @@ We gratefully acknowledge the work of the original **WebRTC team** for developin
 
 ## License
 
-The C# code in `SoundFlow.Extensions.WebRtc.Apm` is licensed under the [MIT License](../../LICENSE.md).
+The C# code in `SoundFlow.Extensions.WebRtc.Apm` is licensed under the [MIT License](../../LICENSE.upstream.md).

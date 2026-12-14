@@ -169,7 +169,8 @@ We sincerely appreciate the foundational work provided by the following projects
 
 ## License
 
-SoundFlow was released under the [MIT License](LICENSE.md). This repository started as a copy of it and has gone its own way, so the changes made here are released under the [AGPL-3.0](LICENSE-AGPL-3.0.txt); see [NOTICE.md](NOTICE.md).
+SoundFlow was released under the [MIT License](LICENSE.upstream.md). 
+This repository started as a copy of it and has gone its own way, so the changes made here are released under the [AGPL-3.0](LICENSE.md); see [NOTICE.md](NOTICE.md).
 
 ## Citing SoundFlow
 

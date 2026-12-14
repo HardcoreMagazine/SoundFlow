@@ -104,7 +104,7 @@ set(FFMPEG_COMMON_FLAGS
 
         # External codec libraries: LAME (MP3), libvorbis (Ogg Vorbis) and libopus (Opus).
         # FFmpeg has no good encoders for these of its own. The flags below switch them on and say
-        # where our copies are (-I headers, -L library files). pkg-config, a tool that reports how
+        # where the copies built here are (-I headers, -L library files). pkg-config, a tool that reports how
         # to use an installed library, is limited to that same folder (PKG_CONFIG_LIBDIR).
         --enable-libmp3lame
         --enable-libvorbis
@@ -433,7 +433,7 @@ elseif(TARGET_OS STREQUAL "linux")
             --enable-pic)
 
     # --pkg-config: FFmpeg would look for "<cross prefix>pkg-config", which Ubuntu does not have. The normal
-    # pkg-config does the job, it is pointed at our libraries with PKG_CONFIG_LIBDIR below.
+    # pkg-config does the job, it is pointed at the libraries built here with PKG_CONFIG_LIBDIR below.
     if(CMAKE_CROSSCOMPILING)
         list(APPEND FFMPEG_COMMON_FLAGS
                 --enable-cross-compile

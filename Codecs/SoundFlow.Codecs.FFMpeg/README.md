@@ -101,10 +101,10 @@ This results in a small, focused, and highly efficient native dependency tailore
 
 This `SoundFlow.Codecs.FFMpeg` package consists of C# wrapper code and a custom native library that statically links against FFmpeg and LAME libraries.
 
-*   The C# code within this `SoundFlow.Codecs.FFMpeg` package is licensed under the **MIT License**.
+*   The original C# code within this `SoundFlow.Codecs.FFMpeg` package is licensed under the **MIT License** ([LICENSE.upstream.md](../../LICENSE.upstream.md)). The changes made in this repository are licensed under the **AGPL-3.0** ([LICENSE.md](../../LICENSE.md)).
 *   The included native library builds upon FFmpeg and LAME, both of which are licensed under the **LGPL v2.1 or later**. The FFmpeg build is configured with `--disable-gpl` and `--disable-nonfree` flags. Your use of this package must comply with the terms of the LGPL. This generally means that if you dynamically link to this library, you can use it in proprietary software, but if you modify the FFmpeg or LAME source code itself, you must release those changes.
 
-**Users of this package must comply with the terms of BOTH the MIT License (for the C# wrapper) and the LGPL (for the underlying FFmpeg and LAME components).** For detailed information, please consult the official [FFmpeg Licensing Page](https://ffmpeg.org/legal.html) and the [LAME Project Website](https://lame.sourceforge.io/).
+**Users of this package must comply with the terms of the licenses of the C# wrapper (MIT and AGPL-3.0, see above) and of the LGPL (for the underlying FFmpeg and LAME components).** For detailed information, please consult the official [FFmpeg Licensing Page](https://ffmpeg.org/legal.html) and the [LAME Project Website](https://lame.sourceforge.io/).
 
 ## Contributing
 
@@ -116,4 +116,4 @@ This package would not be possible without the incredible work of the **FFmpeg p
 
 ## License
 
-The C# code in `SoundFlow.Codecs.FFMpeg` is licensed under the [MIT License](../../LICENSE.md).
+The original C# code in `SoundFlow.Codecs.FFMpeg` is licensed under the [MIT License](../../LICENSE.upstream.md). The changes made in this repository are licensed under the [AGPL-3.0](../../LICENSE.md).
