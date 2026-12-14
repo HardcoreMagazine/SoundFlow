@@ -41,6 +41,9 @@ internal static partial class FFmpeg
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     public delegate nuint WriteCallback(IntPtr pUserData, IntPtr pBuffer, nuint bytesToWrite);
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void MetadataCallback(IntPtr pUserData, IntPtr pTags);
     
     #endregion
     
@@ -202,6 +205,12 @@ internal static partial class FFmpeg
     [LibraryImport(LibraryName, EntryPoint = "sf_decoder_seek_to_pcm_frame")]
     public static partial FFmpegResult SeekToPcmFrame(SafeDecoderHandle decoder, long frameIndex);
 
+    [LibraryImport(LibraryName, EntryPoint = "sf_decoder_get_metadata")]
+    public static partial int GetMetadata(SafeDecoderHandle decoder, Span<byte> buffer, int bufferSize);
+
+    [LibraryImport(LibraryName, EntryPoint = "sf_decoder_set_metadata_callback")]
+    public static partial void SetMetadataCallback(SafeDecoderHandle decoder, MetadataCallback? onMetadata, IntPtr pUserData);
+
     [LibraryImport(LibraryName, EntryPoint = "sf_decoder_free")]
     public static partial void FreeDecoder(IntPtr decoder);
 
@@ -215,6 +224,13 @@ internal static partial class FFmpeg
     [LibraryImport(LibraryName, EntryPoint = "sf_encoder_init", StringMarshalling = StringMarshalling.Utf8)]
     public static partial FFmpegResult InitializeEncoder(SafeEncoderHandle encoder, string formatName, WriteCallback onWrite, IntPtr pUserData,
         SampleFormat sampleFormat, uint channels, uint sampleRate);
+
+    [LibraryImport(LibraryName, EntryPoint = "sf_encoder_init_ex", StringMarshalling = StringMarshalling.Utf8)]
+    public static unsafe partial FFmpegResult InitializeEncoderEx(SafeEncoderHandle encoder, string formatName, EncoderOptions* options,
+        WriteCallback onWrite, SeekCallback? onSeek, IntPtr pUserData, SampleFormat sampleFormat, uint channels, uint sampleRate);
+
+    [LibraryImport(LibraryName, EntryPoint = "sf_encoder_finish")]
+    public static partial FFmpegResult FinishEncoder(SafeEncoderHandle encoder);
 
     [LibraryImport(LibraryName, EntryPoint = "sf_encoder_write_pcm_frames")]
     public static partial FFmpegResult WritePcmFrames(SafeEncoderHandle encoder, IntPtr pFramesIn, long frameCount, out long outFramesWritten);

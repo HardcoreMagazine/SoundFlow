@@ -1,4 +1,6 @@
-﻿using SoundFlow.Codecs.FFMpeg.Enums;
+﻿using System.Runtime.InteropServices;
+using System.Text;
+using SoundFlow.Codecs.FFMpeg.Enums;
 using SoundFlow.Codecs.FFMpeg.Exceptions;
 using SoundFlow.Enums;
 using SoundFlow.Interfaces;
@@ -12,12 +14,13 @@ namespace SoundFlow.Codecs.FFMpeg;
 /// An <see cref="ISoundDecoder"/> implementation that uses a native FFmpeg wrapper
 /// to decode various audio formats.
 /// </summary>
-internal sealed class FFmpegDecoder : ISoundDecoder
+public sealed class FFmpegDecoder : ISoundDecoder
 {
     private readonly SafeDecoderHandle _handle;
     private readonly Stream _stream;
     private readonly FFmpeg.ReadCallback _readCallback;
     private readonly FFmpeg.SeekCallback? _seekCallback;
+    private readonly FFmpeg.MetadataCallback _metadataCallback;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="FFmpegDecoder"/> class.
@@ -29,6 +32,7 @@ internal sealed class FFmpegDecoder : ISoundDecoder
         _stream = stream;
 
         _readCallback = OnRead;
+        _metadataCallback = OnMetadata;
         // No callback for a stream that cannot seek, so FFmpeg does not try to.
         _seekCallback = stream.CanSeek ? new FFmpeg.SeekCallback(OnSeek) : null;
 
@@ -46,6 +50,8 @@ internal sealed class FFmpegDecoder : ISoundDecoder
             _handle.Dispose();
             throw new FFmpegException(result, logMessage);
         }
+
+        FFmpeg.SetMetadataCallback(_handle, _metadataCallback, IntPtr.Zero);
 
         SampleFormat = targetFormat.Format = nativeFormat;
         Channels = targetFormat.Channels = (int)channels;
@@ -94,6 +100,12 @@ internal sealed class FFmpegDecoder : ISoundDecoder
     /// <inheritdoc />
     public event EventHandler<EventArgs>? EndOfStreamReached;
 
+    /// <summary>
+    /// Raised when the stream reports new tags, e.g. a chained Ogg radio stream starting the next song.
+    /// It comes from inside <see cref="Decode"/>, on the thread that decodes. The text is one "key=value" per line.
+    /// </summary>
+    public event EventHandler<string>? MetadataChanged;
+
     /// <inheritdoc />
     public unsafe int Decode(Span<float> samples)
     {
@@ -118,6 +130,22 @@ internal sealed class FFmpegDecoder : ISoundDecoder
         }
 
         return samplesRead;
+    }
+
+    /// <summary>
+    /// The tags known right now, in the same text format as <see cref="MetadataChanged"/>.
+    /// </summary>
+    public string GetMetadata()
+    {
+        if (IsDisposed) return string.Empty;
+
+        // the first call only measures: the size includes the final 0 byte
+        var size = FFmpeg.GetMetadata(_handle, Span<byte>.Empty, 0);
+        if (size <= 1) return string.Empty;
+
+        var buffer = new byte[size];
+        FFmpeg.GetMetadata(_handle, buffer, buffer.Length);
+        return Encoding.UTF8.GetString(buffer, 0, size - 1);
     }
 
     /// <inheritdoc />
@@ -145,6 +173,23 @@ internal sealed class FFmpegDecoder : ISoundDecoder
         }
     }
 
+    private void OnMetadata(IntPtr pUserData, IntPtr pTags)
+    {
+        try
+        {
+            var tags = Marshal.PtrToStringUTF8(pTags);
+            if (tags != null)
+            {
+                MetadataChanged?.Invoke(this, tags);
+            }
+        }
+        catch
+        {
+            // an exception must not cross into native code
+            Log.Critical("Failed to pass on the stream tags.");
+        }
+    }
+
     private long OnSeek(IntPtr pUserData, long offset, SeekWhence whence)
     {
         try
@@ -168,5 +213,6 @@ internal sealed class FFmpegDecoder : ISoundDecoder
         // Ensure the delegates are not collected while the native code might still be using them.
         GC.KeepAlive(_readCallback);
         GC.KeepAlive(_seekCallback);
+        GC.KeepAlive(_metadataCallback);
     }
 }
