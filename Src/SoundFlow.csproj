@@ -21,6 +21,11 @@
         <PackageReleaseNotes>https://github.com/LSXPrime/SoundFlow/releases</PackageReleaseNotes>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <Company>LSXPrime</Company>
+
+        <!-- embed PDB into DLL | no separate shipping -->
+        <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
+        <!-- disable full path logging, just the in-project names -->
+        <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=SoundFlow</PathMap>
     </PropertyGroup>
 
     <ItemGroup>

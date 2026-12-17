@@ -22,6 +22,11 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageReleaseNotes>https://github.com/LSXPrime/SoundFlow/releases</PackageReleaseNotes>
         <Company>LSXPrime</Company>
+
+        <!-- embed PDB into DLL | no separate shipping -->
+        <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
+        <!-- disable full path logging, just the in-project names -->
+        <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=SoundFlow.Codecs.FFMpeg</PathMap>
     </PropertyGroup>
 
     <ItemGroup>
