@@ -273,7 +273,7 @@ SF_FFMPEG_API SF_Result sf_decoder_init(SF_Decoder* decoder, sf_read_callback on
     if (!decoder->avio_ctx) { av_free(decoder->io_buffer); avformat_free_context(decoder->format_ctx); return SF_RESULT_ERROR_ALLOCATION_FAILED; }
     decoder->format_ctx->pb = decoder->avio_ctx;
 
-    // Add format context options to ignore non-audio streams
+    // Options for opening the input: no combining of all PMTs of a transport stream, and at most 5 MB and 10 seconds are probed to find the streams
     AVDictionary* options = NULL;
     av_dict_set(&options, "scan_all_pmts", "0", 0);
     av_dict_set(&options, "probesize", "5000000", 0);
@@ -773,7 +773,7 @@ SF_FFMPEG_API SF_Result sf_encoder_init(SF_Encoder* encoder, const char* format_
 
 // Starts an encoder for one output file. 'options' sets bitrate, quality or compression level; whatever
 // is not set keeps the codec's default. The result goes to the write callback, and the seek callback if
-// there is one: WAV, FLAC and MP3 go back at the end to put the final length into the file header.
+// there is one: WAV, AIFF, FLAC and MP3 go back at the end to put the final length into the file header.
 SF_FFMPEG_API SF_Result sf_encoder_init_ex(SF_Encoder* encoder, const char* format_name, const SF_EncoderOptions* options,
                                            sf_write_callback onWrite, sf_seek_callback onSeek, void* pUserData,
                                            SFSampleFormat sampleFormat, uint32_t channels, uint32_t sampleRate) {

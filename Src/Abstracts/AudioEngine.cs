@@ -433,7 +433,7 @@ public abstract class AudioEngine : IDisposable
     /// <param name="format">The desired audio format for the loopback capture.</param>
     /// <param name="config">Optional detailed configuration for the device.</param>
     /// <returns>An initialized <see cref="AudioCaptureDevice"/> configured for loopback recording.</returns>
-    /// <exception cref="NotSupportedException">Thrown if a default playback device (required for loopback) cannot be found.</exception>
+    /// <exception cref="NotSupportedException">Thrown if loopback capture is not available (the MiniAudio backend supports it on Windows only) or if no default playback device (required for loopback) can be found.</exception>
     public abstract AudioCaptureDevice InitializeLoopbackDevice(AudioFormat format, DeviceConfig? config = null);
 
     /// <summary>

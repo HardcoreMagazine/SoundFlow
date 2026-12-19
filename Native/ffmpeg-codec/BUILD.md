@@ -4,7 +4,7 @@ Builds `soundflow-ffmpeg` with FFmpeg 8.0.4, LAME 3.100, libogg 1.3.6, libvorbis
 
 MusicWaffle needs win-x64 and linux-x64. 
 The workflow also builds win-arm64, linux-arm, linux-arm64, osx-x64 and osx-arm64. 
-So far only linux-x64 has been tested with audio; the others are built but not run. 
+So far only win-x64 and linux-x64 have been tested with audio; the others are built but not run. 
 Windows x86 is switched off in the workflow (MSYS2 no longer has 32-bit packages), 
 `CMakeLists.txt` still has it, untested. 
 Each platform has to be built on that platform (or with its cross toolchain, see the workflow).

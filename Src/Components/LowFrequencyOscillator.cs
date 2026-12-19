@@ -73,7 +73,7 @@ public class LowFrequencyOscillator : SoundComponent
 
     /// <summary>
     /// Gets or sets the rate of the LFO in Hertz (cycles per second).
-    /// This determines how fast the waveform oscillates. Must be a non-negative value.
+    /// This determines how fast the waveform oscillates. A negative value is set to 0.
     /// </summary>
     public float Rate
     {

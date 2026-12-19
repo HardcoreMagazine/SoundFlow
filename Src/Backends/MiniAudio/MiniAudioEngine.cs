@@ -34,8 +34,8 @@ public class MiniAudioEngine : AudioEngine
     /// Gets the low-level audio backend that was successfully initialized and is currently active.
     /// </summary>
     /// <remarks>
-    /// This property will be null if the user didn't pass the preferred backends array while creating the engine.
-    /// In this case, MiniAudio will automatically select a backend and won't return it back.
+    /// The engine sets it when it is created, also when no list of preferred backends was passed:
+    /// in that case MiniAudio picks a backend itself and this property tells which one.
     /// </remarks>
     public MiniAudioBackend ActiveBackend { get; private set; }
 

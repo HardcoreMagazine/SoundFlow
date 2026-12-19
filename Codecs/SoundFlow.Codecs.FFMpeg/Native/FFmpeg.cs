@@ -25,7 +25,7 @@ internal enum SeekWhence
 }
 
 /// <summary>
-/// Provides P/Invoke declarations for the native soundflow_ffmpeg library.
+/// Provides P/Invoke declarations for the native soundflow-ffmpeg library.
 /// </summary>
 internal static partial class FFmpeg
 {

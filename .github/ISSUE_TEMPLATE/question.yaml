@@ -104,5 +104,5 @@ body:
     attributes:
       value: |
         **Important:**
-        *   This issue tracker is primarily for bugs and feature requests. For general "how-to" questions, please use the [Discussions tab](https://github.com/LSXPrime/SoundFlow/discussions) if available. However, if your question might reveal a documentation gap or an unintuitive aspect of the library, this is the right place.
+        *   This issue tracker is primarily for bugs and feature requests. For general "how-to" questions, please use the [Discussions tab](https://github.com/HardcoreMagazine/SoundFlow/discussions) if available. However, if your question might reveal a documentation gap or an unintuitive aspect of the library, this is the right place.
         *   **This is NOT for reporting bugs or requesting features.** Please use the appropriate templates for those.

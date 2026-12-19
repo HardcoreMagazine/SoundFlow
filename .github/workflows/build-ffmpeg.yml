@@ -3,7 +3,7 @@ name: Build FFmpeg Codec Integration
 on:
   workflow_dispatch:
 
-# Cancel in-progress runs on new commits to the same branch
+# A new run on the same branch cancels the one still running
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

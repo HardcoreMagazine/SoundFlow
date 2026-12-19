@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
       push_to_release_branch:
-        description: 'Create and push changes (version update) to a release/vX.X.X branch?'
+        description: 'Commit the version update to a release/vX.X.X branch, tag it vX.X.X and push both?'
         required: true
         type: boolean
         default: true

@@ -236,7 +236,7 @@ catch (Exception ex)
 
 A sample application demonstrating the usage of the `NoiseSuppressor` component for offline audio file processing can be found here:
 
-[SoundFlow.Samples.NoiseSuppression](https://github.com/LSXPrime/SoundFlow/blob/master/SoundFlow.Samples.NoiseSuppression/) *(Note: This link assumes the sample is in the main SoundFlow repository)*
+[SoundFlow.Samples.NoiseSuppression](https://github.com/LSXPrime/SoundFlow/blob/master/Samples/SoundFlow.Samples.NoiseSuppression/) *(Note: This link assumes the sample is in the main SoundFlow repository)*
 
 ## Origin and Licensing
 

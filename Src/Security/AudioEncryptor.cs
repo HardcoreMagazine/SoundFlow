@@ -17,7 +17,7 @@ namespace SoundFlow.Security;
 /// </summary>
 public static class AudioEncryptor
 {
-    private const int BufferSize = 8192; // 8KB buffer
+    private const int BufferSize = 8192; // Samples per block
 
     /// <summary>
     /// Asynchronously reads audio from the source provider, encrypts it, and writes it to the destination stream.

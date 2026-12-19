@@ -34,7 +34,7 @@ public static class IntegrityVerificationService
             Console.WriteLine($"  -> Integrity violation detected at block: {blockIndex}");
         };
 
-        var buffer = new float[16384]; // 16KB buffer
+        var buffer = new float[16384]; // 16k samples
         while (true)
         {
             var read = provider.ReadBytes(buffer);

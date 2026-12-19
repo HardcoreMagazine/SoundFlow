@@ -89,7 +89,7 @@ public sealed class ChunkedDataProvider : ISoundDataProvider
     /// <param name="engine">The audio engine instance.</param>
     /// <param name="format">The audio format containing channels and sample rate and sample format</param>
     /// <param name="stream">The stream to read audio data from.</param>
-    /// <param name="chunkSize">The number of samples to read in each chunk.</param>
+    /// <param name="chunkSize">The number of samples per channel to read in each chunk.</param>
     public ChunkedDataProvider(AudioEngine engine, AudioFormat format, Stream stream, int chunkSize = DefaultChunkSize)
     {
         _stream = stream ?? throw new ArgumentNullException(nameof(stream));

@@ -121,7 +121,7 @@ public class RawDataProvider : ISoundDataProvider
     public event EventHandler<PositionChangedEventArgs>? PositionChanged;
 
     /// <inheritdoc />
-    /// <exception cref="ObjectDisposedException">Thrown if the provider has been disposed.</exception>
+    /// <remarks>Returns 0 if the provider has been disposed.</remarks>
     public int ReadBytes(Span<float> buffer)
     {
         if (IsDisposed) return 0;

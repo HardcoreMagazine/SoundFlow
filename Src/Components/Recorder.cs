@@ -44,8 +44,8 @@ public class Recorder : IDisposable
     public readonly int Channels;
 
     /// <summary>
-    /// Gets the file path where audio will be recorded, if recording to a file.
-    /// Will be an empty string if recording via a callback.
+    /// Gets the stream the encoded audio is written to: the stream that was passed in, or the file stream when recording to a file.
+    /// It is Stream.Null when recording via a callback.
     /// </summary>
     public readonly Stream Stream = Stream.Null;
 

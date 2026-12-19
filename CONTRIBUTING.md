@@ -29,7 +29,7 @@ We welcome contributions from everyone, whether it's reporting a bug, improving 
 We expect all contributors to treat each other with respect and professional courtesy. Harassment, hate speech, and abusive behavior will not be tolerated.
 
 ### Ethical Alignment
-As stated in our README, SoundFlow maintains a firm **[Ethical Stance](README.md#an-ethical-stance)** regarding human rights and the ongoing situation in Palestine and the surrounding region.
+As stated in the README, SoundFlow maintains a firm **[Ethical Stance](STATEMENT.md)** regarding human rights and the ongoing situation in Palestine and the surrounding region.
 
 By contributing to this project, you acknowledge that:
 1.  **No Harm:** We will not accept code contributions designed specifically to facilitate military operations, mass surveillance, or oppression.
