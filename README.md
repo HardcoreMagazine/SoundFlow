@@ -10,8 +10,6 @@
 
 **The Complete .NET Audio Framework: From High-Fidelity Synthesis to Secure Distribution**
 
-[![Build Status](https://github.com/LSXPrime/SoundFlow/actions/workflows/release.yml/badge.svg)](https://github.com/LSXPrime/SoundFlow/actions/workflows/release.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![NuGet](https://img.shields.io/nuget/v/SoundFlow.svg)](https://www.nuget.org/packages/SoundFlow) [![.NET](https://img.shields.io/badge/.NET-8.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
-
 </div>
 
 [![Stand With Palestine](https://raw.githubusercontent.com/Safouene1/support-palestine-banner/master/banner-support.svg)](https://thebsd.github.io/StandWithPalestine)
@@ -30,7 +28,7 @@ SoundFlow is a robust and versatile .NET audio engine designed for seamless cros
 SoundFlow provides a comprehensive suite of tools organized into a powerful, extensible architecture.
 
 ### Core Architecture & Design
-*   **Cross-Platform Compatibility:** Runs seamlessly on Windows, macOS, Linux, Android, iOS, and FreeBSD, ensuring broad deployment options.
+*   **Cross-Platform Compatibility:** Runs on Windows, macOS and Linux. This fork does NOT ship the native libraries for Android, iOS and FreeBSD.
 *   **High Performance:** Optimized for real-time audio processing with SIMD support and efficient memory management.
 *   **Modular Component Architecture:** Build custom audio pipelines by connecting sources, modifiers, mixers, and analyzers.
 *   **Extensibility:** Easily add custom audio components, effects, and visualizers to tailor the engine to your specific needs.

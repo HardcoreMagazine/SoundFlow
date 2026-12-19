@@ -26,7 +26,7 @@ This extension provides a high-performance and memory-efficient bridge to FFmpeg
     *   **And many more container and raw formats.**
 *   **Seamless Integration:** Implements a high-priority `ICodecFactory`, allowing SoundFlow to automatically use FFmpeg for supported formats with no changes to your existing playback or recording code.
 *   **High Performance & Efficiency:** Works directly with streams using a callback-based native wrapper. This avoids loading entire audio files into memory, making it ideal for large files and network streams.
-*   **Cross-Platform:** Includes pre-compiled native binaries for Windows, macOS, Linux, Android, iOS and FreeBSD (x64, x86, ARM64), ensuring it works wherever SoundFlow runs.
+*   **Cross-Platform:** Includes pre-compiled native binaries for Windows (x64, x86, ARM64), Linux (x64, ARM, ARM64) and macOS (x64, ARM64), ensuring it works on those systems.
 *   **Automatic Format Conversion:** The native wrapper intelligently uses FFmpeg's `swresample` library to automatically convert audio from its source format to the format required by your application (e.g., 32-bit float), simplifying your audio pipeline.
 
 ## Getting Started
@@ -93,7 +93,7 @@ device.Stop();
 
 ## Technical Details
 
-The native library included in this package is a custom-built, lightweight wrapper around FFmpeg and the LAME MP3 encoder. To minimize binary size, it is configured with a "disable-all, enable-specific" strategy. The build includes a curated set of audio-only components and excludes all video processing, hardware acceleration, networking protocols (except `file` and `pipe`), and other non-essential features.
+The native library included in this package is a custom-built, lightweight wrapper around FFmpeg, the LAME MP3 encoder and the libvorbis and libopus encoders. To minimize binary size, it is configured with a "disable-all, enable-specific" strategy. The build includes a curated set of audio-only components and excludes all video processing, hardware acceleration, networking protocols (except `file` and `pipe`), and other non-essential features.
 
 This results in a small, focused, and highly efficient native dependency tailored specifically for SoundFlow's audio processing needs.
 

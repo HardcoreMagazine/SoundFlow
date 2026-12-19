@@ -72,7 +72,7 @@ Unsure where to begin? You can start by looking through these issues:
 ### Environment Setup
 
 To develop SoundFlow, you need:
-1.  **The .NET 8.0 SDK** installed.
+1.  **The .NET 10.0 SDK** installed.
 2.  An IDE (Visual Studio 2022, JetBrains Rider, or VS Code).
 3.  **Native Dependencies:**
     *   The project relies on `miniaudio` (and optionally `ffmpeg`/`portmidi/webrtc-apm`).
